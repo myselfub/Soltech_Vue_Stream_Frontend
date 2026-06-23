@@ -1,0 +1,700 @@
+vite+vue3 기반을호 사용해서 component와 router를 사용한 vue 예제좀 알려줘 페이지는 메인을 포함하여 총4개정도 됐으면 좋겠고, 하나의 페이지는 props를 통해 값 전달을 하고, 하나는 파라메터 방식으로 받게 하고싶어. 나머지는 자유야
+
+네, Vite + Vue 3를 기반으로 Vue Router를 사용하여 컴포넌트 간 props 전달과 URL 파라미터 수신을 포함하는 4페이지 예제를 구성해 드릴게요! 🛠️
+
+이 예제는 다음과 같은 파일 구조와 기능을 가집니다.
+
+📁 프로젝트 구조 (Project Structure)
+my-vue-project/
+├── src/
+│   ├── components/
+│   │   ├── Header.vue         // 공통 헤더 컴포넌트 (선택 사항)
+│   │   └── UserGreeting.vue   // props를 받는 컴포넌트
+│   ├── pages/
+│   │   ├── HomePage.vue       // 1. 메인 페이지
+│   │   ├── AboutPage.vue      // 2. 일반 정보 페이지
+│   │   ├── PropsPage.vue      // 3. props를 라우터로 전달받는 페이지
+│   │   └── ParamsPage.vue     // 4. URL 파라미터를 받는 페이지
+│   ├── router/
+│   │   └── index.js           // Vue Router 설정
+│   ├── App.vue                // 메인 레이아웃 및 라우터 뷰
+│   └── main.js                // Vue 앱 초기화
+└── package.json
+1. ⚙️ Vue Router 설정 (src/router/index.js)
+라우트 정의와 함께, PropsPage에는 props를 통해 값을 전달하도록 설정하고, ParamsPage에는 URL 파라미터를 정의합니다.
+
+JavaScript
+import { createRouter, createWebHistory } from 'vue-router'
+import HomePage from '../pages/HomePage.vue'
+import AboutPage from '../pages/AboutPage.vue'
+import PropsPage from '../pages/PropsPage.vue'
+import ParamsPage from '../pages/ParamsPage.vue'
+
+const routes = [
+  {
+    path: '/',
+    name: 'Home',
+    component: HomePage
+  },
+  {
+    path: '/about',
+    name: 'About',
+    component: AboutPage
+  },
+  {
+    path: '/props-example',
+    name: 'PropsExample',
+    component: PropsPage,
+    // **Props 전달 방식:** 라우터에서 컴포넌트로 정적 값 또는 함수 결과를 props로 전달
+    props: {
+      messageFromRouter: '안녕하세요, Router에서 전달된 값입니다!'
+    }
+  },
+  {
+    path: '/user/:userId', // **URL 파라미터 정의** (userId)
+    name: 'ParamsExample',
+    component: ParamsPage,
+    // 컴포넌트가 $route.params 대신 props로 라우트 파라미터를 받도록 설정
+    props: true
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+export default router
+2. 🏠 컴포넌트 및 페이지 구현
+2-1. URL 파라미터 수신 페이지 (src/pages/ParamsPage.vue)
+$route.params 대신 props로 URL 파라미터인 userId를 받습니다.
+
+코드 스니펫
+<template>
+  <div class="params-page">
+    <h2>4. 파라미터 수신 페이지</h2>
+    <p>URL 파라미터로 받은 **사용자 ID**: **{{ userId }}**</p>
+    <p>(URL 예시: /user/123)</p>
+  </div>
+</template>
+
+<script setup>
+import { defineProps } from 'vue';
+
+// 라우터 설정에서 props: true로 했기 때문에 URL 파라미터(userId)가 props로 자동 주입됨
+const props = defineProps({
+  userId: {
+    type: String,
+    required: true
+  }
+});
+</script>
+2-2. Props 전달 수신 페이지 (src/pages/PropsPage.vue)
+라우터 설정 (src/router/index.js)에서 정의한 messageFromRouter 값을 props로 받습니다.
+
+코드 스니펫
+<template>
+  <div class="props-page">
+    <h2>3. Props 전달 페이지</h2>
+    <p>Router 설정에서 **props**로 전달받은 메시지:</p>
+    <p style="font-weight: bold; color: green;">"{{ messageFromRouter }}"</p>
+  </div>
+</template>
+
+<script setup>
+import { defineProps } from 'vue';
+
+// 라우터 설정 (index.js)의 props: { ... } 에서 정의한 값을 받음
+const props = defineProps({
+  messageFromRouter: {
+    type: String,
+    default: '전달된 메시지 없음'
+  }
+});
+</script>
+2-3. 메인 페이지 (src/pages/HomePage.vue)
+다른 페이지로 이동하는 링크를 포함합니다.
+
+코드 스니펫
+<template>
+  <div class="home-page">
+    <h2>1. 메인 페이지</h2>
+    <p>Vue Router 예제에 오신 것을 환영합니다!</p>
+    
+    <UserGreeting name="Vue 3 사용자" />
+    
+    <h3>페이지 이동</h3>
+    <ul>
+      <li><router-link to="/about">About Page로 이동</router-link></li>
+      <li><router-link to="/props-example">Props 전달 예제 페이지로 이동</router-link></li>
+      <li><router-link to="/user/99">URL 파라미터 예제 (/user/99)로 이동</router-link></li>
+    </ul>
+  </div>
+</template>
+
+<script setup>
+import UserGreeting from '../components/UserGreeting.vue';
+// 기타 스크립트 (선택 사항)
+</script>
+2-4. 기타 페이지 (src/pages/AboutPage.vue)
+자유롭게 구성할 수 있는 일반 페이지입니다.
+
+코드 스니펫
+<template>
+  <div class="about-page">
+    <h2>2. About 페이지</h2>
+    <p>이 페이지는 특별한 데이터 전달 없이 일반 라우팅으로 접속했습니다.</p>
+  </div>
+</template>
+2-5. 중첩 컴포넌트 예시 (src/components/UserGreeting.vue)
+HomePage에 중첩되어 props로 name을 받아 출력합니다.
+
+코드 스니펫
+<template>
+  <div class="greeting">
+    <p>환영합니다, **{{ name }}**님!</p>
+  </div>
+</template>
+
+<script setup>
+import { defineProps } from 'vue';
+
+const props = defineProps({
+  name: {
+    type: String,
+    required: true
+  }
+});
+</script>
+3. 🚀 앱 초기화 및 구조 (src/main.js & src/App.vue)
+3-1. Vue 앱 및 라우터 초기화 (src/main.js)
+JavaScript
+import { createApp } from 'vue'
+import App from './App.vue'
+import router from './router' // 라우터 설정 불러오기
+
+const app = createApp(App)
+
+// 라우터 사용 설정
+app.use(router)
+
+app.mount('#app')
+3-2. 메인 앱 컴포넌트 (src/App.vue)
+모든 라우트 페이지를 렌더링하는 **<router-view>**를 포함합니다.
+
+코드 스니펫
+<template>
+  <div>
+    <h1>Vite + Vue 3 Router 예제</h1>
+    <nav>
+      <router-link to="/">Home</router-link> |
+      <router-link to="/about">About</router-link> |
+      <router-link to="/props-example">Props 예제</router-link> |
+      <router-link to="/user/123">Params 예제 (ID: 123)</router-link>
+    </nav>
+    <hr>
+    <router-view />
+  </div>
+</template>
+
+<script setup>
+// 필요한 경우 스크립트 작성
+</script>
+
+<style>
+#app {
+  font-family: Avenir, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: center;
+  color: #2c3e50;
+  margin-top: 60px;
+}
+nav {
+  padding: 10px;
+}
+nav a {
+  font-weight: bold;
+  color: #2c3e50;
+  margin: 0 5px;
+  text-decoration: none;
+}
+nav a.router-link-exact-active {
+  color: #42b983;
+}
+</style>
+📝 요약
+페이지 이름	URL 경로	데이터 전달 방식	설명
+HomePage	/	-	메인 페이지, UserGreeting.vue 컴포넌트 사용
+AboutPage	/about	-	일반 페이지
+PropsPage	/props-example	라우터 Props	router/index.js에서 정적 값을 props로 전달받음
+ParamsPage	/user/:userId	URL 파라미터	URL의 :userId를 컴포넌트 props로 받음 (props: true 설정)
+이 구조를 사용하면 Vite + Vue 3 + Vue Router 환경에서 기본적인 컴포넌트 구성과 더불어 요청하신 props 전달 및 파라미터 수신 예제를 모두 구현할 수 있습니다.
+
+
+
+
+
+
+
+네, Vite + Vue 3 + TypeScript를 기반으로 Vue Router를 사용하여 컴포넌트 간 Props 전달과 URL 파라미터 수신을 포함하는 4페이지 예제를 구성해 드릴게요! 🛠️
+
+이 예제는 **Composition API (<script setup>)**와 **타입스크립트 (<script lang="ts" setup>)**를 사용합니다.
+
+1. ⚙️ 프로젝트 설정 및 구조
+먼저 Vite로 프로젝트를 생성할 때 Vue와 TypeScript 옵션을 선택해야 합니다.
+
+Bash
+
+# Vite 프로젝트 생성
+npm create vue@latest
+
+# 프로젝트 이름: my-ts-vue-project
+# Add TypeScript? Yes
+# Add Vue Router? Yes
+# ... (필요에 따라 Pinia, ESLint 등 선택)
+
+cd my-ts-vue-project
+npm install
+프로젝트 구조는 다음과 같이 가정합니다.
+
+my-ts-vue-project/
+├── src/
+│   ├── components/
+│   │   └── GreetingMessage.vue   // Props를 받는 컴포넌트
+│   ├── views/
+│   │   ├── HomeView.vue          // 1. 메인 페이지
+│   │   ├── AboutView.vue         // 2. 일반 페이지 (자유)
+│   │   ├── PropsView.vue         // 3. 라우터 Props 수신 페이지
+│   │   └── ParamsView.vue        // 4. URL 파라미터 수신 페이지
+│   ├── router/
+│   │   └── index.ts              // Vue Router 설정 (TypeScript 적용)
+│   ├── App.vue
+│   └── main.ts
+└── tsconfig.json
+2. 🗺️ Vue Router 설정 (src/router/index.ts)
+RouteRecordRaw 타입을 사용하여 라우트를 정의하고, TypeScript 환경에 맞게 작성합니다.
+
+PropsView에는 props 객체 모드를 사용하여 정적인 값을 전달합니다.
+
+ParamsView에는 path에 동적 세그먼트를 정의하고 **props: true**를 설정하여 URL 파라미터를 props로 받게 합니다.
+
+TypeScript
+
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+// views는 일반적으로 @/views 경로를 사용합니다.
+import HomeView from '../views/HomeView.vue'
+import AboutView from '../views/AboutView.vue'
+import PropsView from '../views/PropsView.vue'
+import ParamsView from '../views/ParamsView.vue'
+
+// RouteRecordRaw 배열로 타입 정의
+const routes: Array<RouteRecordRaw> = [
+  {
+    path: '/',
+    name: 'home',
+    component: HomeView
+  },
+  {
+    path: '/about',
+    name: 'about',
+    component: AboutView
+  },
+  {
+    path: '/props-example',
+    name: 'props-example',
+    component: PropsView,
+    // **Props 전달 (객체 모드):** 라우트가 매칭될 때 이 객체를 컴포넌트의 props로 전달
+    props: {
+      messageFromRouter: 'Vue Router를 통해 전달된 Typescript 메시지입니다!'
+    }
+  },
+  {
+    path: '/user/:id', // **URL 파라미터 정의** (:id)
+    name: 'params-example',
+    component: ParamsView,
+    // **파라미터를 Props로 전달 (불리언 모드):** URL 파라미터(id)가 컴포넌트의 props로 자동 주입됨
+    props: true
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes
+})
+
+export default router
+3. 📄 페이지 및 컴포넌트 구현 (TypeScript 적용)
+3-1. URL 파라미터 수신 페이지 (src/views/ParamsView.vue)
+props: true로 설정했으므로, id 파라미터를 **defineProps**로 받으며 타입을 string으로 명시합니다.
+
+코드 스니펫
+
+<template>
+  <div class="params-view">
+    <h2>4. 파라미터 수신 페이지 (Params View)</h2>
+    <p>URL 파라미터로 받은 **사용자 ID (Prop)**: **{{ id }}**</p>
+    <p class="note">(URL 예시: /user/123)</p>
+    <router-link to="/user/456">다른 사용자 (ID: 456)로 이동</router-link>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { defineProps } from 'vue';
+
+// 파라미터를 props로 받기 위해 타입 명시
+interface Props {
+  id: string; // URL 파라미터는 기본적으로 문자열입니다.
+}
+
+// defineProps 매크로를 사용하여 props 정의
+const props = defineProps<Props>();
+</script>
+
+<style scoped>
+.note {
+  font-style: italic;
+  color: #666;
+}
+</style>
+3-2. Props 전달 수신 페이지 (src/views/PropsView.vue)
+라우터 설정에서 객체로 전달한 messageFromRouter 값을 props로 받습니다.
+
+코드 스니펫
+
+<template>
+  <div class="props-view">
+    <h2>3. Props 전달 페이지 (Props View)</h2>
+    <p>Router 설정에서 **정적 props**로 전달받은 메시지:</p>
+    <p style="font-weight: bold; color: teal;">"{{ messageFromRouter }}"</p>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { defineProps } from 'vue';
+
+// 라우터의 props 객체에 맞게 타입 명시
+interface Props {
+  messageFromRouter: string;
+}
+
+const props = defineProps<Props>();
+</script>
+3-3. 메인 페이지 (src/views/HomeView.vue)
+다른 페이지로 이동하는 링크와 중첩 컴포넌트 예시를 포함합니다.
+
+코드 스니펫
+
+<template>
+  <div class="home-view">
+    <h2>1. 메인 페이지 (Home View)</h2>
+    <p>Vite + Vue 3 + TypeScript + Router 예제입니다.</p>
+    
+    <GreetingMessage name="TS 사용자" :count="10" />
+    
+    <h3 style="margin-top: 20px;">페이지 이동</h3>
+    <ul>
+      <li><router-link to="/about">About View로 이동</router-link></li>
+      <li><router-link to="/props-example">Props 전달 예제 View로 이동</router-link></li>
+      <li><router-link to="/user/404">URL 파라미터 예제 (/user/404)로 이동</router-link></li>
+    </ul>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import GreetingMessage from '../components/GreetingMessage.vue';
+</script>
+3-4. 중첩 컴포넌트 예시 (src/components/GreetingMessage.vue)
+HomeView에 중첩되어 props로 값을 받아 출력하는 컴포넌트입니다.
+
+코드 스니펫
+
+<template>
+  <div class="greeting">
+    <p>환영합니다, **{{ name }}**님! (카운트: {{ count }})</p>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { defineProps } from 'vue';
+
+// Props에 타입과 기본값 명시
+interface Props {
+  name: string;
+  count: number;
+}
+
+const props = defineProps<Props>();
+</script>
+3-5. 일반 페이지 (src/views/AboutView.vue)
+자유롭게 구성할 수 있는 일반 페이지입니다.
+
+코드 스니펫
+
+<template>
+  <div class="about-view">
+    <h2>2. About 페이지 (About View)</h2>
+    <p>이 페이지는 특별한 데이터 전달 없이 일반 라우팅으로 접속했습니다.</p>
+  </div>
+</template>
+4. 🔗 메인 앱 컴포넌트 (src/App.vue)
+메인 레이아웃과 네비게이션을 담당합니다.
+
+코드 스니펫
+
+<template>
+  <header>
+    <nav>
+      <router-link to="/">Home</router-link> |
+      <router-link to="/about">About</router-link> |
+      <router-link to="/props-example">Props 예제</router-link> |
+      <router-link to="/user/888">Params 예제 (ID: 888)</router-link>
+    </nav>
+  </header>
+  <hr>
+  <router-view />
+</template>
+
+<style scoped>
+header {
+  line-height: 1.5;
+  max-height: 100vh;
+}
+nav {
+  width: 100%;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 20px;
+}
+nav a.router-link-exact-active {
+  color: var(--color-text);
+}
+nav a {
+  display: inline-block;
+  padding: 0 1rem;
+  border-left: 1px solid var(--color-border);
+}
+nav a:first-of-type {
+  border: 0;
+}
+</style>
+
+
+
+네, 알겠습니다! Vite + Vue 3 + TypeScript 기반의 라우터 예제에 컴포넌트를 추가하여 더욱 풍부한 구조를 만들어 드릴게요. 요청하신 Props 전달 및 URL 파라미터 수신 기능은 유지하면서, 공통 레이아웃 컴포넌트와 재사용 가능한 UI 컴포넌트를 추가하겠습니다. 🛠️
+
+추가할 컴포넌트:
+
+HeaderNav.vue: 모든 페이지 상단에 표시되는 공통 네비게이션 및 헤더. (App.vue에서 사용)
+
+DataDisplayCard.vue: 데이터를 카드 형태로 깔끔하게 표시하는 재사용 가능한 UI 컴포넌트. (PropsView.vue, ParamsView.vue에서 사용)
+
+1. 📁 최종 프로젝트 구조
+my-ts-vue-project/
+├── src/
+│   ├── components/
+│   │   ├── GreetingMessage.vue   // (기존) Props 수신 컴포넌트
+│   │   ├── HeaderNav.vue         // (추가) 공통 네비게이션
+│   │   └── DataDisplayCard.vue   // (추가) 재사용 가능한 UI 카드
+│   ├── views/
+│   │   ├── HomeView.vue
+│   │   ├── AboutView.vue
+│   │   ├── PropsView.vue
+│   │   └── ParamsView.vue
+│   ├── router/
+│   │   └── index.ts
+│   ├── App.vue
+│   └── main.ts
+2. ➕ 추가 컴포넌트 구현
+2-1. 공통 네비게이션 (src/components/HeaderNav.vue)
+라우터 링크들을 깔끔하게 보여주는 헤더 컴포넌트입니다.
+
+코드 스니펫
+
+<template>
+  <header class="header-nav">
+    <h1>Vue 3 TS Router & Components Example</h1>
+    <nav>
+      <router-link to="/">Home</router-link>
+      <router-link to="/about">About</router-link>
+      <router-link to="/props-example">Props 예제</router-link>
+      <router-link to="/user/888">Params 예제</router-link>
+    </nav>
+  </header>
+</template>
+
+<script lang="ts" setup>
+// 네비게이션 로직 (필요시 추가)
+</script>
+
+<style scoped>
+.header-nav {
+  text-align: center;
+  padding: 10px 0;
+  border-bottom: 2px solid #ccc;
+  margin-bottom: 20px;
+}
+.header-nav h1 {
+  font-size: 1.5em;
+  color: #35495e;
+}
+.header-nav nav a {
+  margin: 0 10px;
+  font-weight: bold;
+  color: #42b983;
+  text-decoration: none;
+}
+.header-nav nav a.router-link-exact-active {
+  color: #35495e;
+  border-bottom: 2px solid #35495e;
+}
+</style>
+2-2. 재사용 가능한 데이터 카드 (src/components/DataDisplayCard.vue)
+제목과 내용을 props로 받아 스타일링된 박스 안에 표시합니다.
+
+코드 스니펫
+
+<template>
+  <div class="data-card">
+    <div class="card-header">{{ title }}</div>
+    <div class="card-content">
+      <slot>{{ content }}</slot> </div>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { defineProps } from 'vue';
+
+interface Props {
+  title: string;
+  content?: string; // 옵션: content prop이 없을 경우 slot을 사용
+}
+
+const props = defineProps<Props>();
+</script>
+
+<style scoped>
+.data-card {
+  border: 1px solid #42b983;
+  border-radius: 8px;
+  margin: 15px auto;
+  width: 80%;
+  max-width: 500px;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+.card-header {
+  background-color: #42b983;
+  color: white;
+  padding: 8px 15px;
+  font-weight: bold;
+}
+.card-content {
+  padding: 15px;
+  color: #35495e;
+}
+</style>
+3. 🔄 기존 파일 수정 (컴포넌트 적용)
+3-1. 메인 레이아웃 수정 (src/App.vue)
+HeaderNav 컴포넌트를 사용하여 네비게이션을 대체합니다.
+
+코드 스니펫
+
+<template>
+  <div>
+    <HeaderNav />
+    
+    <main>
+      <router-view />
+    </main>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import HeaderNav from './components/HeaderNav.vue';
+</script>
+
+<style>
+/* 기존 style 태그 내용은 유지하거나 조정 */
+#app {
+  font-family: Avenir, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: center;
+  color: #2c3e50;
+  margin-top: 0; /* 헤더 컴포넌트가 담당하므로 조정 */
+}
+main {
+  padding: 20px;
+}
+</style>
+3-2. Props 수신 페이지 수정 (src/views/PropsView.vue)
+라우터에서 받은 props를 DataDisplayCard 컴포넌트로 전달하여 표시합니다.
+
+코드 스니펫
+
+<template>
+  <div class="props-view">
+    <h2>3. Props 전달 페이지 (Props View)</h2>
+
+    <DataDisplayCard 
+      title="Router에서 받은 데이터" 
+      :content="messageFromRouter" 
+    />
+
+    <p style="margin-top: 30px;">이 데이터는 `src/router/index.ts` 파일에서 정적으로 전달되었습니다.</p>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { defineProps } from 'vue';
+import DataDisplayCard from '../components/DataDisplayCard.vue';
+
+interface Props {
+  messageFromRouter: string;
+}
+
+const props = defineProps<Props>();
+</script>
+3-3. URL 파라미터 수신 페이지 수정 (src/views/ParamsView.vue)
+URL 파라미터 (id)를 DataDisplayCard 컴포넌트로 전달하여 표시합니다.
+
+코드 스니펫
+
+<template>
+  <div class="params-view">
+    <h2>4. 파라미터 수신 페이지 (Params View)</h2>
+    
+    <DataDisplayCard 
+      title="URL 파라미터로 수신된 ID"
+    >
+      <p style="font-size: 1.5em; font-weight: bold; color: firebrick;">
+        ID: {{ id }}
+      </p>
+    </DataDisplayCard>
+
+    <p class="note">URL의 `/user/:id` 부분이 컴포넌트의 props로 자동 주입되었습니다. (props: true 설정)</p>
+    <router-link to="/user/456">다른 사용자 (ID: 456)로 이동</router-link>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { defineProps } from 'vue';
+import DataDisplayCard from '../components/DataDisplayCard.vue';
+
+interface Props {
+  id: string; // URL 파라미터
+}
+
+const props = defineProps<Props>();
+</script>
+4. 📝 요약
+이제 프로젝트에는 총 6개의 컴포넌트(4개의 View, 2개의 UI 컴포넌트)가 있으며, 다음과 같이 구성됩니다:
+
+컴포넌트 재사용: HeaderNav와 DataDisplayCard가 여러 View에서 재사용됩니다.
+
+라우터 Props: PropsView.vue는 라우터 설정에서 전달된 정적 props를 받습니다.
+
+URL 파라미터: ParamsView.vue는 URL 경로의 파라미터를 **props**로 받아 처리합니다.
+
+이 구조는 모듈성과 재사용성이 높은 Vue 3 + TypeScript 애플리케이션의 좋은 예시가 됩니다!
